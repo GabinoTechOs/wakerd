@@ -2,31 +2,57 @@
 
 # Wakerd
 
-Sleeps until it's your turn. A Windows tray app that only shows what is blocked on you in GitHub and GitLab.
+![Wakerd. Sleeps until it's your turn. A glass card on the desktop says that 4 things are waiting for you.](docs/cover-en.png)
+
+[![CI](https://github.com/GabinoTechOs/wakerd/actions/workflows/ci.yml/badge.svg)](https://github.com/GabinoTechOs/wakerd/actions/workflows/ci.yml)
+
+Wakerd is a small Windows app that shows the pull requests waiting for **you** in GitHub and GitLab, and nothing else.
+
+## The problem
+
+GitHub and GitLab notify you about everything: comments, mentions, bots, builds that went fine. The review a teammate has been waiting on since yesterday looks the same as the rest, so it gets buried. You end up opening the site several times a day just to ask "is anyone waiting for me?".
+
+![On the left, a long column of notifications. On the right, Wakerd's list with only the 4 that need you.](docs/problem-en.png)
+
+Wakerd answers that question from your desktop. It only shows four things:
+
+| | What it means |
+|---|---|
+| **Waiting for your review** | Someone cannot continue until you look at their PR |
+| **Changes requested** | Your PR was reviewed and the next step is yours |
+| **CI failed** | Your PR is broken |
+| **Ready to merge** | Your PR is approved and only needs the button |
+
+When nothing is waiting, the card shrinks to one line and tells you so.
+
+## How it looks
+
+**A glass card on your desktop.** It shows the first thing waiting and a counter per type. It bends the light of your wallpaper and ripples like water when you touch it. Drag it anywhere or pin it on top.
 
 <p>
-  <img src="docs/card-light.png" alt="Glass card showing 4 pending things, light theme" width="340">
-  <img src="docs/card-dark.png" alt="The same card in dark theme" width="340">
+  <img src="docs/ripple.webp" alt="The light card: a water ripple crosses the glass when touched" width="400">
+  <img src="docs/card-dark.png" alt="The same card in dark theme" width="400">
 </p>
+
+**The full list, one click away.** Open the PR, copy the checkout command, or snooze it until CI finishes, there is new activity, an hour passes, or tomorrow at 9:00.
+
 <p>
-  <img src="docs/list-light.png" alt="Full list, light theme" width="340">
-  <img src="docs/list-dark.png" alt="Full list, dark theme" width="340">
+  <img src="docs/list-light-en.png" alt="Full list, light theme" width="400">
+  <img src="docs/list-dark-en.png" alt="Full list, dark theme" width="400">
 </p>
 
-**Status: first release.** Tested on Windows 11 with GitHub. GitLab has automated tests but has not been used against a real server yet.
+It also has:
 
-## What it does
-
-- Shows four things: reviews requested from you, changes requested on your PRs, failed CI on your PRs, and PRs ready to merge.
-- Desktop card with the first thing waiting and a counter per type. Drag it anywhere; it remembers its place and can stay on top. It is made of glass: it refracts your wallpaper, without capturing the screen, and ripples when touched.
-- Snooze until CI finishes, there is new activity, an hour passes, or tomorrow at 9:00.
-- Native notifications, scheduled do not disturb, and muted repos.
-- Several accounts on GitHub, GitLab.com and self-hosted GitLab.
+- Native notifications, with scheduled do not disturb and muted repos.
+- Several accounts at once: GitHub, GitLab.com and self-hosted GitLab.
 - English, Spanish, Italian, Portuguese, French and German.
+- No telemetry and no server of its own. Your token stays in Windows Credential Manager.
+
+**Status: first version.** Tested on Windows 11 with GitHub. GitLab has automated tests but has not been used against a real server yet.
 
 ## Install
 
-1. Download `wakerd-windows-x64.zip` from [the latest release](../../releases/latest).
+1. Download `wakerd-windows-x64.zip` from [Releases](../../releases). If there is none yet, [build it yourself](#development).
 2. Unzip it into a permanent folder, such as `%LOCALAPPDATA%\Programs\Wakerd`, and open `wakerd.exe`.
 
 The program is not signed, so Windows may show "Windows protected your PC". You can check that the file was built by this repository with [GitHub CLI](https://cli.github.com):
@@ -38,6 +64,8 @@ gh attestation verify wakerd-windows-x64.zip --repo GabinoTechOs/wakerd
 If you are happy with it, choose "More info" → "Run anyway". To try it without an account, start it with `--demo`.
 
 To uninstall: turn off "Start with Windows", remove your accounts in Settings, quit from the tray icon, then delete its folder and `%APPDATA%\wakerd`.
+
+## Shortcuts
 
 | Key | Action |
 |---|---|

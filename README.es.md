@@ -2,22 +2,57 @@
 
 # Wakerd
 
-Duerme hasta que te toca. App de bandeja para Windows que solo muestra lo que te bloquea en GitHub y GitLab.
+![Wakerd. Duerme hasta que te toca. Una tarjeta de cristal en el escritorio dice que 4 cosas te esperan.](docs/cover-es.png)
+
+[![CI](https://github.com/GabinoTechOs/wakerd/actions/workflows/ci.yml/badge.svg)](https://github.com/GabinoTechOs/wakerd/actions/workflows/ci.yml)
+
+Wakerd es una app pequeña para Windows que muestra los pull requests que te esperan **a ti** en GitHub y GitLab, y nada más.
+
+## El problema
+
+GitHub y GitLab te avisan de todo: comentarios, menciones, bots, compilaciones que salieron bien. La revisión que alguien de tu equipo espera desde ayer se ve igual que el resto, así que se pierde. Acabas abriendo la web varias veces al día solo para preguntarte «¿alguien me está esperando?».
+
+![A la izquierda, una columna larga de avisos. A la derecha, la lista de Wakerd con solo los 4 que te necesitan.](docs/problem-es.png)
+
+Wakerd responde a esa pregunta desde tu escritorio. Solo muestra cuatro cosas:
+
+| | Qué significa |
+|---|---|
+| **Esperan tu revisión** | Alguien no puede seguir hasta que mires su PR |
+| **Te han pedido cambios** | Ya revisaron tu PR y el siguiente paso es tuyo |
+| **El CI ha fallado** | Tu PR está roto |
+| **Listo para fusionar** | Tu PR está aprobado y solo falta el botón |
+
+Cuando nada te espera, la tarjeta se encoge a una línea y te lo dice.
+
+## Cómo se ve
+
+**Una tarjeta de cristal en tu escritorio.** Muestra lo primero que te espera y un contador por tipo. Dobla la luz de tu fondo de pantalla y hace ondas como el agua cuando la tocas. Arrástrala a donde quieras o fíjala encima de todo.
 
 <p>
-  <img src="docs/card-light.png" alt="Tarjeta de cristal con 4 cosas pendientes, tema claro" width="340">
-  <img src="docs/card-dark.png" alt="La misma tarjeta en tema oscuro" width="340">
+  <img src="docs/ripple.webp" alt="La tarjeta clara: una onda de agua cruza el cristal al tocarla" width="400">
+  <img src="docs/card-dark.png" alt="La misma tarjeta en tema oscuro" width="400">
 </p>
+
+**La lista completa, a un clic.** Abre el PR, copia el comando de checkout o posponlo hasta que termine el CI, haya actividad nueva, pase una hora o sean las 9:00 de mañana.
+
 <p>
-  <img src="docs/list-light.png" alt="Lista completa, tema claro" width="340">
-  <img src="docs/list-dark.png" alt="Lista completa, tema oscuro" width="340">
+  <img src="docs/list-light-es.png" alt="Lista completa, tema claro" width="400">
+  <img src="docs/list-dark-es.png" alt="Lista completa, tema oscuro" width="400">
 </p>
+
+Además tiene:
+
+- Avisos nativos, con no molestar por horario y repos silenciados.
+- Varias cuentas a la vez: GitHub, GitLab.com y GitLab propio.
+- Español, inglés, italiano, portugués, francés y alemán.
+- Sin telemetría ni servidor propio. Tu token se queda en el Administrador de credenciales de Windows.
 
 **Estado: primera versión.** Probada en Windows 11 con GitHub. GitLab tiene pruebas automáticas, pero aún no se ha usado con un servidor real.
 
 ## Instalación
 
-1. Descarga `wakerd-windows-x64.zip` de [la última versión](../../releases/latest).
+1. Descarga `wakerd-windows-x64.zip` de [Releases](../../releases). Si aún no hay ninguna, [compílala tú](#desarrollo).
 2. Descomprímelo en una carpeta fija, por ejemplo `%LOCALAPPDATA%\Programs\Wakerd`, y abre `wakerd.exe`.
 
 El programa no está firmado, así que Windows puede mostrar «Windows protegió su PC». Puedes comprobar que el archivo salió de este repositorio con [GitHub CLI](https://cli.github.com):
@@ -30,14 +65,7 @@ Si te convence, pulsa «Más información» → «Ejecutar de todas formas». Pa
 
 Para quitarla: apaga «Iniciar con Windows», quita tus cuentas en Ajustes, sal desde el icono y borra su carpeta y `%APPDATA%\wakerd`.
 
-## Qué hace
-
-- Muestra cuatro cosas: revisiones que te piden, cambios que te han pedido, CI fallido en tus PR y PR listos para fusionar.
-- Pospone hasta que acabe el CI, haya novedades, pase una hora o sea mañana a las 9:00.
-- Tarjeta fija en el escritorio con lo primero que te espera y un contador por tipo. Se arrastra, recuerda su sitio y puede quedarse siempre encima. Es de cristal: refleja tu fondo de pantalla, sin capturar la pantalla, y hace ondas al tocarla.
-- Avisos nativos, «No molestar» por horario y repos silenciados.
-- Varias cuentas de GitHub, GitLab.com y GitLab propio.
-- Español, inglés, italiano, portugués, francés y alemán.
+## Atajos
 
 | Tecla | Acción |
 |---|---|
@@ -67,6 +95,8 @@ Un token fine-grained cubre un solo propietario. Añade una cuenta por cada orga
 - Sin telemetría ni servidor propio.
 
 ## Desarrollo
+
+Necesitas [Rust](https://rustup.rs) y las herramientas de C++ de Visual Studio.
 
 ```
 cargo test --workspace
