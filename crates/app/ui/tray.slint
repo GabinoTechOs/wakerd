@@ -1,0 +1,393 @@
+import { Palette, LineEdit, Switch, ComboBox, ScrollView, AboutSlint } from "std-widgets.slint";
+
+export struct Row {
+    key: string,
+    reason: string,
+    meta: string,
+    title: string,
+    ci: string,
+    tone: int, // 0 neutro, 1 rojo, 2 verde, 3 ámbar
+    ci-pending: bool,
+}
+
+// Los textos llegan de Rust (core/src/i18n.rs).
+export struct Texts {
+    refresh: string, snooze: string, snooze-ci: string, snooze-updated: string, snooze-hour: string,
+    snooze-tomorrow: string, copy: string, copied: string, mute: string, back: string, settings: string,
+    accounts: string, add: string, remove: string, notifications: string, notify-on: string,
+    hide-titles: string, quiet: string, quiet-from: string, quiet-to: string, general: string,
+    autostart: string, hotkey: string, hotkey-taken: string, language: string, muted: string, unmute: string,
+    self-hosted: string, server: string, label: string, step-create: string, help-github: string,
+    help-gitlab: string, open-page: string, step-paste: string, token-safe: string, save: string, checking: string,
+    widget: string, widget-top: string, to-review: string, to-merge: string, ci-failed: string, show-all: string,
+}
+
+export global Tr { in property <Texts> t; }
+
+export global Theme {
+    out property <bool> dark: Palette.color-scheme == ColorScheme.dark;
+    out property <color> bg: dark ? #17191e : #fbfbfa;
+    out property <color> raised: dark ? #23262d : #eeefed;
+    out property <color> line: dark ? #2e323b : #dcdedb;
+    out property <color> text: dark ? #eceef2 : #1b1d21;
+    out property <color> dim: dark ? #a0a6b2 : #5c626c;
+    out property <color> accent: dark ? #f2b84b : #8f5a00;
+    out property <color> red: dark ? #ff8a80 : #b3261e;
+    out property <color> green: dark ? #7ed3a0 : #1b6e3c;
+}
+
+component Chip inherits Rectangle {
+    in property <string> text;
+    in property <bool> enabled: true;
+    in property <bool> primary;
+    callback clicked;
+    height: 28px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: primary ? Theme.text : Theme.line;
+    background: primary ? Theme.text : ta.has-hover && enabled ? Theme.line : Theme.bg;
+    opacity: enabled ? 1 : 0.5;
+    accessible-role: button;
+    accessible-label: text;
+    accessible-enabled: enabled;
+    accessible-action-default => { root.clicked(); }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        Text { text: root.text; color: root.primary ? Theme.bg : Theme.text; font-size: 12px; vertical-alignment: center; horizontal-alignment: center; }
+    }
+    ta := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+component Header inherits HorizontalLayout {
+    in property <string> text;
+    height: 56px;
+    padding-left: 16px;
+    padding-right: 12px;
+    spacing: 8px;
+    Text {
+        text: root.text; color: Theme.text; font-size: 17px; font-weight: 600;
+        vertical-alignment: center; horizontal-stretch: 1; overflow: elide;
+    }
+    VerticalLayout { alignment: center; HorizontalLayout { spacing: 6px; @children } }
+}
+
+component Line inherits Rectangle { height: 1px; background: Theme.line; }
+component Section inherits Text { color: Theme.dim; font-size: 12px; font-weight: 600; }
+component Note inherits Text { color: Theme.dim; font-size: 12px; wrap: word-wrap; }
+
+component Entry inherits HorizontalLayout {
+    in property <string> text;
+    in property <string> action;
+    callback clicked;
+    height: 32px;
+    spacing: 8px;
+    Text { text: root.text; color: Theme.text; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+    VerticalLayout { alignment: center; Chip { text: root.action; clicked => { root.clicked(); } } }
+}
+
+component ItemRow inherits Rectangle {
+    in property <Row> r;
+    in property <bool> selected;
+    in-out property <bool> snoozing;
+    in property <bool> copied;
+    callback open;
+    callback hovered;
+    callback snooze(string);
+    callback copy;
+    callback mute;
+    background: selected ? Theme.raised : transparent;
+    accessible-role: list-item;
+    accessible-label: r.reason + ". " + r.title + ". " + r.meta;
+    accessible-action-default => { root.open(); }
+    TouchArea {
+        mouse-cursor: pointer;
+        changed has-hover => { if (self.has-hover) { root.hovered(); } }
+        clicked => { root.open(); }
+    }
+    VerticalLayout {
+        padding: 12px;
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 4px;
+        HorizontalLayout {
+            Text {
+                text: r.reason; font-size: 12px; font-weight: 600; horizontal-stretch: 1;
+                color: r.tone == 1 ? Theme.red : r.tone == 2 ? Theme.green : r.tone == 3 ? Theme.accent : Theme.text;
+            }
+            Text { text: r.ci; font-size: 12px; color: Theme.dim; }
+        }
+        Text { text: r.title; color: Theme.text; font-size: 14px; overflow: elide; }
+        Text { text: r.meta; color: Theme.dim; font-size: 12px; overflow: elide; }
+        if selected && !snoozing: HorizontalLayout {
+            padding-top: 6px;
+            spacing: 6px;
+            alignment: start;
+            Chip { text: Tr.t.snooze; clicked => { root.snoozing = true; } }
+            Chip { text: root.copied ? Tr.t.copied : Tr.t.copy; clicked => { root.copy(); } }
+            Chip { text: Tr.t.mute; clicked => { root.mute(); } }
+        }
+        if selected && snoozing: VerticalLayout {
+            padding-top: 6px;
+            spacing: 6px;
+            HorizontalLayout {
+                spacing: 6px;
+                alignment: start;
+                if r.ci-pending: Chip { text: Tr.t.snooze-ci; clicked => { root.snooze("ci"); } }
+                Chip { text: Tr.t.snooze-updated; clicked => { root.snooze("updated"); } }
+            }
+            HorizontalLayout {
+                spacing: 6px;
+                alignment: start;
+                Chip { text: Tr.t.snooze-hour; clicked => { root.snooze("hour"); } }
+                Chip { text: Tr.t.snooze-tomorrow; clicked => { root.snooze("tomorrow"); } }
+            }
+        }
+    }
+}
+
+export component TrayWindow inherits Window {
+    // 0 lista, 1 ajustes, 2 alta de cuenta
+    in-out property <int> page: 0;
+
+    in property <[Row]> rows;
+    in property <string> heading;
+    in property <string> empty-title;
+    in property <string> empty-hint;
+    in property <bool> no-accounts;
+    in property <string> status;
+    in property <bool> has-error;
+    in property <string> snoozed;
+    in-out property <int> current: 0;
+    in-out property <bool> snoozing;
+    in-out property <bool> copied;
+
+    in property <[string]> accounts;
+    in property <[string]> muted;
+    in property <[string]> languages;
+    in-out property <int> language;
+    in-out property <bool> notify;
+    in-out property <bool> hide-titles;
+    in-out property <bool> quiet;
+    in-out property <int> quiet-from;
+    in-out property <int> quiet-to;
+    in-out property <bool> autostart;
+    in-out property <bool> hotkey;
+    in property <bool> hotkey-taken;
+    in-out property <bool> widget;
+    in-out property <bool> widget-top;
+    // Solo las filas de ese `Row.tone`; 0 = todas.
+    in-out property <int> filter: 0;
+    property <[string]> hours: ["00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"];
+
+    // 0 GitHub, 1 GitLab.com, 2 GitLab propio
+    in-out property <int> platform: 0;
+    in-out property <string> server;
+    in-out property <string> label;
+    in-out property <string> token;
+    in-out property <bool> busy;
+    in-out property <string> add-message;
+    in-out property <bool> add-failed;
+
+    callback open(string);
+    callback snooze(string, string);
+    callback copy(string);
+    callback mute(string);
+    callback unmute(int);
+    callback refresh;
+    callback show-only(int);
+    callback dismiss;
+    callback settings-changed;
+    callback language-changed(int);
+    callback remove-account(int);
+    callback open-token-page;
+    callback add-account;
+
+    public function force-dark() { Palette.color-scheme = ColorScheme.dark; }
+    public function go(p: int) {
+        root.page = p;
+        root.snoozing = false;
+        if (p == 2) { root.token = ""; root.add-message = ""; }
+        keys.focus();
+    }
+
+    title: "Wakerd";
+    icon: @image-url("../assets/icon.png");
+    width: 400px;
+    height: 520px;
+    background: Theme.bg;
+    no-frame: true;
+    always-on-top: true;
+    forward-focus: keys;
+
+    keys := FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                if (root.page != 0) { root.go(root.page == 2 && !root.no-accounts ? 1 : 0); }
+                else if (root.snoozing) { root.snoozing = false; }
+                else { root.dismiss(); }
+                return accept;
+            }
+            if (root.page != 0) { return reject; }
+            if (e.text == "r") { root.refresh(); return accept; }
+            if (root.rows.length == 0) { return reject; }
+            if (e.text == Key.DownArrow) { root.current = min(root.current + 1, root.rows.length - 1); root.snoozing = false; return accept; }
+            if (e.text == Key.UpArrow) { root.current = max(root.current - 1, 0); root.snoozing = false; return accept; }
+            if (e.text == Key.Return) { root.open(root.rows[root.current].key); return accept; }
+            if (e.text == "s") { root.snoozing = !root.snoozing; return accept; }
+            if (e.text == "c") { root.copy(root.rows[root.current].key); return accept; }
+            reject
+        }
+
+        Rectangle { border-width: 1px; border-color: Theme.line; border-radius: 8px; }
+
+        if root.page == 0: VerticalLayout {
+            padding: 1px;
+            Header {
+                text: root.heading;
+                if root.filter != 0: Chip { text: Tr.t.show-all; clicked => { root.show-only(0); } }
+                Chip { text: Tr.t.settings; clicked => { root.go(1); } }
+            }
+            Line {}
+
+            if root.rows.length == 0: VerticalLayout {
+                alignment: center;
+                spacing: 6px;
+                padding: 32px;
+                Text { text: root.empty-title; color: Theme.text; font-size: 15px; horizontal-alignment: center; }
+                Text { text: root.empty-hint; color: Theme.dim; font-size: 13px; horizontal-alignment: center; wrap: word-wrap; }
+                if root.no-accounts: HorizontalLayout {
+                    padding-top: 10px;
+                    alignment: center;
+                    Chip { primary: true; text: Tr.t.add; clicked => { root.go(2); } }
+                }
+            }
+            if root.rows.length > 0: Flickable {
+                vertical-stretch: 1;
+                content-height: list.preferred-height;
+                list := VerticalLayout {
+                    alignment: start;
+                    for r[i] in root.rows: ItemRow {
+                        r: r;
+                        selected: i == root.current;
+                        snoozing <=> root.snoozing;
+                        copied: root.copied;
+                        hovered => { if (root.current != i) { root.current = i; root.snoozing = false; } }
+                        open => { root.open(r.key); }
+                        snooze(u) => { root.snoozing = false; root.snooze(r.key, u); }
+                        copy => { root.copy(r.key); }
+                        mute => { root.mute(r.key); }
+                    }
+                }
+            }
+            Line {}
+            HorizontalLayout {
+                height: 42px;
+                padding-left: 16px;
+                padding-right: 12px;
+                spacing: 8px;
+                Text {
+                    text: root.status; font-size: 12px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1;
+                    color: root.has-error ? Theme.red : Theme.dim;
+                }
+                if root.snoozed != "": Text { text: root.snoozed; font-size: 12px; color: Theme.dim; vertical-alignment: center; }
+                if !root.no-accounts: VerticalLayout { alignment: center; Chip { text: Tr.t.refresh; clicked => { root.refresh(); } } }
+            }
+        }
+
+        if root.page == 1: VerticalLayout {
+            padding: 1px;
+            Header { text: Tr.t.settings; Chip { text: Tr.t.back; clicked => { root.go(0); } } }
+            Line {}
+            ScrollView {
+                horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+                VerticalLayout {
+                    width: 398px;
+                    padding: 16px;
+                    spacing: 8px;
+                    alignment: start;
+                    Section { text: Tr.t.accounts; }
+                    for a[i] in root.accounts: Entry { text: a; action: Tr.t.remove; clicked => { root.remove-account(i); } }
+                    HorizontalLayout { alignment: start; Chip { text: Tr.t.add; clicked => { root.go(2); } } }
+
+                    Rectangle { height: 6px; }
+                    Section { text: Tr.t.notifications; }
+                    Switch { text: Tr.t.notify-on; checked <=> root.notify; toggled => { root.settings-changed(); } }
+                    Switch { text: Tr.t.hide-titles; checked <=> root.hide-titles; enabled: root.notify || root.widget; toggled => { root.settings-changed(); } }
+                    Switch { text: Tr.t.quiet; checked <=> root.quiet; enabled: root.notify; toggled => { root.settings-changed(); } }
+                    if root.quiet && root.notify: HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        Text { text: Tr.t.quiet-from; color: Theme.text; font-size: 13px; vertical-alignment: center; }
+                        ComboBox { width: 96px; model: root.hours; current-index <=> root.quiet-from; selected => { root.settings-changed(); } }
+                        Text { text: Tr.t.quiet-to; color: Theme.text; font-size: 13px; vertical-alignment: center; }
+                        ComboBox { width: 96px; model: root.hours; current-index <=> root.quiet-to; selected => { root.settings-changed(); } }
+                    }
+
+                    if root.muted.length > 0: VerticalLayout {
+                        padding-top: 6px;
+                        spacing: 8px;
+                        Section { text: Tr.t.muted; }
+                        for m[i] in root.muted: Entry { text: m; action: Tr.t.unmute; clicked => { root.unmute(i); } }
+                    }
+
+                    Rectangle { height: 6px; }
+                    Section { text: Tr.t.general; }
+                    Switch { text: Tr.t.autostart; checked <=> root.autostart; toggled => { root.settings-changed(); } }
+                    Switch { text: Tr.t.hotkey; checked <=> root.hotkey; toggled => { root.settings-changed(); } }
+                    if root.hotkey-taken: Note { text: Tr.t.hotkey-taken; color: Theme.red; }
+                    Switch { text: Tr.t.widget; checked <=> root.widget; toggled => { root.settings-changed(); } }
+                    Switch { text: Tr.t.widget-top; checked <=> root.widget-top; enabled: root.widget; toggled => { root.settings-changed(); } }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Text { text: Tr.t.language; color: Theme.text; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1; }
+                        ComboBox { width: 200px; model: root.languages; current-index <=> root.language; selected => { root.language-changed(self.current-index); } }
+                    }
+                    Rectangle { height: 6px; }
+                    HorizontalLayout { alignment: center; AboutSlint { width: 120px; height: 70px; } }
+                }
+            }
+        }
+
+        if root.page == 2: VerticalLayout {
+            padding: 1px;
+            Header { text: Tr.t.add; Chip { text: Tr.t.back; enabled: !root.busy; clicked => { root.go(root.no-accounts ? 0 : 1); } } }
+            Line {}
+            ScrollView {
+                horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+                VerticalLayout {
+                    width: 398px;
+                    padding: 16px;
+                    spacing: 10px;
+                    alignment: start;
+                    ComboBox {
+                        enabled: !root.busy;
+                        model: ["GitHub", "GitLab.com", Tr.t.self-hosted];
+                        current-index <=> root.platform;
+                        selected => { root.add-message = ""; }
+                    }
+                    if root.platform == 2: LineEdit { enabled: !root.busy; placeholder-text: Tr.t.server; text <=> root.server; }
+                    LineEdit { enabled: !root.busy; placeholder-text: Tr.t.label; text <=> root.label; }
+
+                    Section { text: Tr.t.step-create; }
+                    Note { text: root.platform == 0 ? Tr.t.help-github : Tr.t.help-gitlab; }
+                    HorizontalLayout { alignment: start; Chip { text: Tr.t.open-page; enabled: !root.busy; clicked => { root.open-token-page(); } } }
+
+                    Section { text: Tr.t.step-paste; }
+                    LineEdit {
+                        enabled: !root.busy;
+                        input-type: InputType.password;
+                        text <=> root.token;
+                        accepted => { root.add-account(); }
+                    }
+                    Note { text: Tr.t.token-safe; }
+                    HorizontalLayout {
+                        alignment: start;
+                        Chip { primary: true; text: root.busy ? Tr.t.checking : Tr.t.save; enabled: !root.busy && root.token != ""; clicked => { root.add-account(); } }
+                    }
+                    if root.add-message != "": Note { text: root.add-message; font-size: 13px; color: root.add-failed ? Theme.red : Theme.accent; }
+                }
+            }
+        }
+    }
+}
