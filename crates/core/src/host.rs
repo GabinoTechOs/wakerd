@@ -65,7 +65,14 @@ mod tests {
     #[test]
     fn normaliza_y_rechaza() {
         assert_eq!(Host::parse("gitlab.com").unwrap().endpoint("api/graphql"), "https://gitlab.com/api/graphql");
+        assert_eq!(Host::parse("https://gitlab.com/").unwrap().endpoint("api/graphql"), "https://gitlab.com/api/graphql");
+        assert_eq!(Host::parse("https://gitlab.com").unwrap().endpoint("/api/v4/projects"), "https://gitlab.com/api/v4/projects");
         assert_eq!(Host::parse("https://x.es/git").unwrap().endpoint("/api"), "https://x.es/git/api");
+        assert_eq!(
+            Host::parse("https://git.empresa.com/gitlab/").unwrap().endpoint("api/graphql"),
+            "https://git.empresa.com/gitlab/api/graphql"
+        );
+        assert_eq!(Host::parse("https://git.empresa.com/gitlab").unwrap().id(), "git.empresa.com/gitlab");
         assert_eq!(Host::parse("http://x.es"), Err(HostError::NotHttps));
         assert_eq!(Host::parse("https://a:b@x.es"), Err(HostError::Extra));
         assert_eq!(Host::parse("file:///c:/x"), Err(HostError::NotHttps));
@@ -75,6 +82,9 @@ mod tests {
     fn solo_abre_enlaces_propios() {
         let h = Host::parse("x.es/git").unwrap();
         assert!(h.owns("https://x.es/git/a/b/-/merge_requests/1"));
+        let gl = Host::parse("gitlab.com").unwrap();
+        assert!(gl.owns("https://gitlab.com/gitlab-org/gitlab/-/merge_requests/287407"));
+        assert!(!gl.owns("https://gitlab.com.evil.example/gitlab-org/gitlab/-/merge_requests/1"));
         for malo in ["https://x.es.evil.com/git/", "http://x.es/git/a", "https://x.es/otro", "https://x.es@evil.com/git/", "file:///x", "https://x.es:8443/git/a"] {
             assert!(!h.owns(malo), "{malo}");
         }

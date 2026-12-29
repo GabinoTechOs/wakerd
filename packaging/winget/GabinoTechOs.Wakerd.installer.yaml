@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+PackageIdentifier: GabinoTechOs.Wakerd
+PackageVersion: 0.1.0
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+  - RelativeFilePath: wakerd.exe
+    PortableCommandAlias: wakerd
+  - RelativeFilePath: wakerd-probe.exe
+    PortableCommandAlias: wakerd-probe
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/GabinoTechOs/wakerd/releases/download/v0.1.0/wakerd-windows-x64.zip
+    InstallerSha256: FBC65EFCB8E0EF1DF7A9C889240E1B679358133712A6EA70C8E1D64492564DDC
+ManifestType: installer
+ManifestVersion: 1.6.0

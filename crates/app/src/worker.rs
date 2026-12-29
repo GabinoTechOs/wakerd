@@ -236,15 +236,15 @@ pub fn spawn_demo(state: Shared, ui: slint::Weak<TrayWindow>) {
 
 pub fn demo(first_ci: Ci) -> Snapshot {
     let d = [
-        ("acme/payments", 482, "Retry webhooks with idempotency keys", "marta", Reason::ReviewRequested, first_ci, 2),
-        ("acme/payments", 479, "Store amounts as integers", "alex", Reason::ChangesRequested, Ci::Passed, 26),
-        ("acme/deploy", 61, "Pin base image versions", "alex", Reason::CiFailed, Ci::Failed, 5),
-        ("acme/web", 1203, "Drop the legacy polyfill", "alex", Reason::ReadyToMerge, Ci::Passed, 75),
+        ("https://github.com/acme/payments/pull/482", "acme/payments", 482, "Retry webhooks with idempotency keys", "marta", Reason::ReviewRequested, first_ci, 2),
+        ("https://gitlab.com/acme/payments/-/merge_requests/479", "acme/payments", 479, "Store amounts as integers", "alex", Reason::ChangesRequested, Ci::Passed, 26),
+        ("https://github.com/acme/deploy/pull/61", "acme/deploy", 61, "Pin base image versions", "alex", Reason::CiFailed, Ci::Failed, 5),
+        ("https://gitlab.com/acme/web/-/merge_requests/88", "acme/web", 88, "Drop the legacy polyfill", "luca", Reason::ReadyToMerge, Ci::Passed, 75),
     ];
     let items = d
         .into_iter()
-        .map(|(repo, number, title, author, reason, ci, hours)| Item {
-            key: format!("https://github.com/{repo}/pull/{number}"),
+        .map(|(key, repo, number, title, author, reason, ci, hours)| Item {
+            key: key.into(),
             repo: repo.into(),
             number,
             title: title.into(),
@@ -276,6 +276,7 @@ mod tests {
         assert_eq!(ev.len(), 4);
         assert_eq!(Outbox::default().plan(&ev, &s, &cfg, 12).len(), 1, "cuatro a la vez se resumen");
         cfg.muted.insert("https://github.com/acme/payments".into());
+        cfg.muted.insert("https://gitlab.com/acme/payments".into());
         let n = Outbox::default().plan(&ev, &s, &cfg, 12);
         assert_eq!(n.len(), 2);
         assert!(n.iter().all(|n| !n.body.contains("payments")));

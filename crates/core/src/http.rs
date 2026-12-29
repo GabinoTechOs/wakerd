@@ -67,7 +67,10 @@ impl Response {
             300..=399 => Err(HttpError::Redirect),
             401 => Err(HttpError::Unauthorized),
             429 => Err(HttpError::RateLimited { retry_after }),
-            403 if retry_after.is_some() || self.header("x-ratelimit-remaining") == Some("0") => {
+            403 if retry_after.is_some()
+                || self.header("x-ratelimit-remaining") == Some("0")
+                || self.header("ratelimit-remaining") == Some("0") =>
+            {
                 Err(HttpError::RateLimited { retry_after })
             }
             403 => Err(HttpError::Forbidden),
@@ -158,7 +161,9 @@ mod tests {
         };
         assert!(matches!(r(403, &[]).check(), Err(HttpError::Forbidden)));
         assert!(matches!(r(403, &[("X-RateLimit-Remaining", "0")]).check(), Err(HttpError::RateLimited { .. })));
+        assert!(matches!(r(403, &[("RateLimit-Remaining", "0")]).check(), Err(HttpError::RateLimited { .. })));
         assert!(matches!(r(429, &[("Retry-After", "30")]).check(), Err(HttpError::RateLimited { retry_after: Some(30) })));
+        assert!(matches!(r(429, &[("ratelimit-remaining", "0")]).check(), Err(HttpError::RateLimited { .. })));
         assert!(matches!(r(302, &[]).check(), Err(HttpError::Redirect)));
     }
 

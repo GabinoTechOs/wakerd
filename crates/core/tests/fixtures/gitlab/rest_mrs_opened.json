@@ -1,0 +1,48 @@
+[
+  {
+    "id": 597959195,
+    "iid": 287408,
+    "title": "Accept full path or ID in MCP attach_scan_profile tool",
+    "web_url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/287408",
+    "updated_at": "2026-12-29T11:19:56.332Z",
+    "draft": false,
+    "work_in_progress": false,
+    "detailed_merge_status": "not_approved",
+    "merge_status": "can_be_merged",
+    "author": {
+      "username": "imrishabh18"
+    },
+    "reviewers": [],
+    "references": {
+      "short": "!287408",
+      "relative": "!287408",
+      "full": "gitlab-org/gitlab!287408"
+    },
+    "sha": "027f38273149a8422db9514071109c5a925761a8"
+  },
+  {
+    "id": 597954700,
+    "iid": 287407,
+    "title": "Group RequestTimeoutError in Sentry by endpoint",
+    "web_url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/287407",
+    "updated_at": "2026-12-29T11:16:18.458Z",
+    "draft": false,
+    "work_in_progress": false,
+    "detailed_merge_status": "requested_changes",
+    "merge_status": "can_be_merged",
+    "author": {
+      "username": "oyakovenko-ext"
+    },
+    "reviewers": [
+      {
+        "username": "GitLabDuo"
+      }
+    ],
+    "references": {
+      "short": "!287407",
+      "relative": "!287407",
+      "full": "gitlab-org/gitlab!287407"
+    },
+    "sha": "f36f5087a8cfcc8cf1ee381a0ae8b8826e736515"
+  }
+]

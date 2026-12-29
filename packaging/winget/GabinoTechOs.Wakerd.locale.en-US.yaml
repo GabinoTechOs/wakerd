@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+PackageIdentifier: GabinoTechOs.Wakerd
+PackageVersion: 0.1.0
+PackageLocale: en-US
+Publisher: GabinoTechOs
+PublisherUrl: https://github.com/GabinoTechOs
+PublisherSupportUrl: https://github.com/GabinoTechOs/wakerd/issues
+PackageName: Wakerd
+PackageUrl: https://github.com/GabinoTechOs/wakerd
+License: MIT
+LicenseUrl: https://github.com/GabinoTechOs/wakerd/blob/main/LICENSE
+ShortDescription: Windows tray app that shows only the pull requests and merge requests waiting for you.
+Description: Wakerd is a Windows tray app and desktop glass card. It lists GitHub pull requests and GitLab merge requests that are blocked on you, and nothing else.
+Tags:
+  - gitlab
+  - github
+  - tray
+  - pull-request
+  - merge-request
+ReleaseNotesUrl: https://github.com/GabinoTechOs/wakerd/releases/tag/v0.1.0
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

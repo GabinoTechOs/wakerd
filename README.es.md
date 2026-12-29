@@ -4,6 +4,8 @@
 
 ![Wakerd. Duerme hasta que te toca. Una tarjeta de cristal en el escritorio dice que 4 cosas te esperan.](docs/cover-es.png)
 
+![La tarjeta de cristal aparece en el escritorio y abre la lista de pull requests y merge requests que te esperan.](docs/media/wakerd-demo.gif)
+
 [![CI](https://github.com/GabinoTechOs/wakerd/actions/workflows/ci.yml/badge.svg)](https://github.com/GabinoTechOs/wakerd/actions/workflows/ci.yml)
 
 Wakerd es una app pequeña para Windows que muestra los pull requests que te esperan **a ti** en GitHub y GitLab, y nada más.
@@ -48,20 +50,20 @@ Además tiene:
 - Español, inglés, italiano, portugués, francés y alemán.
 - Sin telemetría ni servidor propio. Tu token se queda en el Administrador de credenciales de Windows.
 
-**Estado: primera versión.** Probada en Windows 11 con GitHub. GitLab tiene pruebas automáticas, pero aún no se ha usado con un servidor real.
+**Estado: primera versión.** Probada en Windows 11 con GitHub. GitLab se contrastó con la API real de gitlab.com sin token (proyectos públicos, formas GraphQL, paginación, 401/404). Las rutas autenticadas siguen necesitando un token `read_api`; ver `cargo run -p wakerd-core --example gitlab_probe`.
 
 ## Instalación
 
 1. Descarga `wakerd-windows-x64.zip` de [Releases](../../releases). Si aún no hay ninguna, [compílala tú](#desarrollo).
 2. Descomprímelo en una carpeta fija, por ejemplo `%LOCALAPPDATA%\Programs\Wakerd`, y abre `wakerd.exe`.
 
-El programa no está firmado, así que Windows puede mostrar «Windows protegió su PC». Puedes comprobar que el archivo salió de este repositorio con [GitHub CLI](https://cli.github.com):
+El programa no está firmado, así que Windows puede mostrar «Windows protegió su PC». Las opciones y precios están en [docs/smartscreen.md](docs/smartscreen.md). Puedes comprobar que el archivo salió de este repositorio con [GitHub CLI](https://cli.github.com):
 
 ```
 gh attestation verify wakerd-windows-x64.zip --repo GabinoTechOs/wakerd
 ```
 
-Si te convence, pulsa «Más información» → «Ejecutar de todas formas». Para probarla sin cuentas, ábrela con `--demo`.
+Si te convence, pulsa «Más información» → «Ejecutar de todas formas». Para probarla sin cuentas, ábrela con `--demo` o define `WAKERD_DEMO=1`.
 
 Para quitarla: apaga «Iniciar con Windows», quita tus cuentas en Ajustes, sal desde el icono y borra su carpeta y `%APPDATA%\wakerd`.
 
@@ -74,7 +76,7 @@ Para quitarla: apaga «Iniciar con Windows», quita tus cuentas en Ajustes, sal 
 | `S` / `C` / `R` | Posponer / copiar checkout / actualizar |
 | `Esc` | Volver u ocultar |
 
-Opciones: `--demo`, `--background`, `--dark`, `--lang=it`.
+Opciones: `--demo` (o `WAKERD_DEMO=1`), `--background`, `--dark`, `--lang=it`.
 
 ## Permisos
 

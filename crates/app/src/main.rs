@@ -453,7 +453,8 @@ fn select_backend() -> Result<(), slint::PlatformError> {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let flag = |f: &str| args.iter().any(|a| a == f);
-    if flag("--demo") {
+    let demo_env = std::env::var("WAKERD_DEMO").is_ok_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
+    if flag("--demo") || demo_env {
         wakerd::set_demo();
     } else if platform::single::already_running() {
         return Ok(());

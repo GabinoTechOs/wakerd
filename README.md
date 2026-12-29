@@ -4,6 +4,8 @@
 
 ![Wakerd. Sleeps until it's your turn. A glass card on the desktop says that 4 things are waiting for you.](docs/cover-en.png)
 
+![The glass card appears on the desktop, then opens the list of pull requests and merge requests waiting for you.](docs/media/wakerd-demo.gif)
+
 [![CI](https://github.com/GabinoTechOs/wakerd/actions/workflows/ci.yml/badge.svg)](https://github.com/GabinoTechOs/wakerd/actions/workflows/ci.yml)
 
 Wakerd is a small Windows app that shows the pull requests waiting for **you** in GitHub and GitLab, and nothing else.
@@ -48,20 +50,20 @@ It also has:
 - English, Spanish, Italian, Portuguese, French and German.
 - No telemetry and no server of its own. Your token stays in Windows Credential Manager.
 
-**Status: first version.** Tested on Windows 11 with GitHub. GitLab has automated tests but has not been used against a real server yet.
+**Status: first version.** Tested on Windows 11 with GitHub. GitLab was checked against the live gitlab.com API without a token (public projects, GraphQL shapes, pagination, 401/404). Authenticated GitLab paths still need a `read_api` token; see `cargo run -p wakerd-core --example gitlab_probe`.
 
 ## Install
 
 1. Download `wakerd-windows-x64.zip` from [Releases](../../releases). If there is none yet, [build it yourself](#development).
 2. Unzip it into a permanent folder, such as `%LOCALAPPDATA%\Programs\Wakerd`, and open `wakerd.exe`.
 
-The program is not signed, so Windows may show "Windows protected your PC". You can check that the file was built by this repository with [GitHub CLI](https://cli.github.com):
+The program is not signed, so Windows may show "Windows protected your PC". Options and costs are in [docs/smartscreen.md](docs/smartscreen.md). You can check that the file was built by this repository with [GitHub CLI](https://cli.github.com):
 
 ```
 gh attestation verify wakerd-windows-x64.zip --repo GabinoTechOs/wakerd
 ```
 
-If you are happy with it, choose "More info" → "Run anyway". To try it without an account, start it with `--demo`.
+If you are happy with it, choose "More info" → "Run anyway". To try it without an account, start it with `--demo` or set `WAKERD_DEMO=1`.
 
 To uninstall: turn off "Start with Windows", remove your accounts in Settings, quit from the tray icon, then delete its folder and `%APPDATA%\wakerd`.
 
@@ -74,7 +76,7 @@ To uninstall: turn off "Start with Windows", remove your accounts in Settings, q
 | `S` / `C` / `R` | Snooze / copy checkout / refresh |
 | `Esc` | Back or hide |
 
-Options: `--demo`, `--background`, `--dark`, `--lang=it`.
+Options: `--demo` (or `WAKERD_DEMO=1`), `--background`, `--dark`, `--lang=it`.
 
 ## Permissions
 
